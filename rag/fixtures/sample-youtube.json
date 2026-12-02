@@ -1,0 +1,7 @@
+[
+  {"videoUrl":"https://youtu.be/aircAruvnKk","title":"Example transcript","languageCode":"en","transcriptText":"Illustrative caption text for offline testing.","transcript":[{"start":0,"end":4,"text":"Illustrative caption text for offline testing."}]},
+  {"videoUrl":"https://www.youtube.com/watch?v=aircAruvnKk","title":"Example transcript","languageCode":"en","transcriptText":"Illustrative caption text for offline testing."},
+  {"commentUrl":"https://www.youtube.com/watch?v=aircAruvnKk&lc=example123","comment":"An illustrative public comment."},
+  {"ragMarkdown":"# Example document\n\nMarked-up excerpt.","ragChunkId":"fixture-1","ragMetadata":{"url":"https://www.youtube.com/shorts/N6O8b7U6Ti8","title":"Example Short"}},
+  {"url":"https://example.org/not-youtube","transcriptText":"This row should be skipped."}
+]

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.deepmine-research/preternix-youtube-actors",
+  "title": "Preternix YouTube Actors",
+  "description": "Collect public YouTube videos, transcripts and comments through Apify MCP.",
+  "repository": {
+    "url": "https://github.com/DeepMine-Research/preternix-youtube-workflows",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=fetch-actor-details,call-actor,get-actor-run,get-dataset-items,deepmine/youtube-audio-downloader,deepmine/youtube-captions-api,deepmine/youtube-channel-email-scraper,deepmine/youtube-channel-scraper,deepmine/youtube-channel-search-scraper,deepmine/youtube-comments-scraper,deepmine/youtube-playlist-scraper,deepmine/youtube-scraper,deepmine/youtube-search-scraper,deepmine/youtube-shorts-downloader,deepmine/youtube-shorts-scraper,deepmine/youtube-similar-channels,deepmine/youtube-subtitles-downloader,deepmine/youtube-to-text,deepmine/youtube-transcript-scraper,deepmine/youtube-video-details-scraper,deepmine/youtube-video-downloader"
+    }
+  ]
+}

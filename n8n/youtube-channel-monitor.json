@@ -1,0 +1,413 @@
+{
+  "name": "YouTube Channel Monitor to RAG and Slack",
+  "nodes": [
+    {
+      "id": "4521a545-9ef8-5a9a-bfcc-b9eabd052d3a",
+      "name": "Run Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        180
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "5f8d9051-f3e1-54a2-8c49-32db449fac82",
+      "name": "Daily 09:00 UTC",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -80
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b11a59b3-9530-5106-9309-6e5fd948c97e",
+      "name": "Set Channel and Destinations",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        50
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ingestUrl = 'https://example.com/replace-with-your-rag-ingestion-path';\nconst slackChannel = 'REPLACE_WITH_SLACK_CHANNEL_ID';\nconst input = {\"startUrls\": [{\"url\": \"https://www.youtube.com/@TED\"}], \"maxResults\": 5, \"maxResultsShorts\": 0, \"maxResultStreams\": 0, \"sortVideosBy\": \"NEWEST\"};\nconst host = /^https:\\/\\/([a-z0-9.-]+)(?::\\d{1,5})?(?:\\/[^\\s]*)?$/i.exec(ingestUrl)?.[1]?.toLowerCase();\nif (!host || host === 'example.com')\n  throw new Error('Set an HTTPS RAG ingestion URL before running.');\nif (!/^[CG][A-Z0-9]{8,}$/.test(slackChannel))\n  throw new Error('Set a valid Slack channel ID before running.');\nconst url = input.startUrls[0]?.url;\nif (typeof url !== 'string' || !/^https:\\/\\/(?:www\\.)?youtube\\.com\\/(?:@[\\w.-]+|channel\\/UC[\\w-]{22})\\/?$/i.test(url))\n  throw new Error('Set a public YouTube channel URL or handle URL.');\nreturn [{json: {input, ingestUrl, slackChannel}}];\n"
+      }
+    },
+    {
+      "id": "d6275f75-4df0-5015-8c07-38fc2989b4a2",
+      "name": "Start Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepmine~youtube-channel-scraper/runs?timeout=180&maxTotalChargeUsd=0.10",
+        "options": {
+          "timeout": 25000
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.input) }}"
+      }
+    },
+    {
+      "id": "905e9fdd-bb19-58e0-b55d-c79e8de84aed",
+      "name": "Wait 10 Seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 10,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "0273f25e-0edf-5605-95ec-a7ff4d965c1a",
+      "name": "Get Run Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "GET",
+        "url": "={{ \"https://api.apify.com/v2/actor-runs/\" + encodeURIComponent($json.data.id) }}",
+        "options": {
+          "timeout": 25000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1200
+    },
+    {
+      "id": "8d9c8dbd-8d0a-5fdc-827e-c4dbf2f41508",
+      "name": "Run Still Active?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "855dba8d-addc-5fdb-950a-670fb2a3556c",
+              "leftValue": "={{ ['READY', 'RUNNING', 'TIMING-OUT', 'ABORTING'].includes($json.data.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0d10991b-a067-5510-a080-849ae9471fdd",
+      "name": "Confirm Actor Succeeded",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const run = $input.first().json.data;\nif (run?.status !== 'SUCCEEDED' || !run.defaultDatasetId)\n  throw new Error('Apify run ' + (run?.id ?? 'unknown') + ' ended with ' + (run?.status ?? 'unknown status'));\nreturn [{json: {datasetId: run.defaultDatasetId}}];\n"
+      }
+    },
+    {
+      "id": "ad6d250c-d546-5df4-b6ec-1cf81f5b1982",
+      "name": "Read Dataset",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "GET",
+        "url": "={{ \"https://api.apify.com/v2/datasets/\" + encodeURIComponent($json.datasetId) + \"/items?clean=true&limit=50\" }}",
+        "options": {
+          "timeout": 25000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1200
+    },
+    {
+      "id": "c0a6478b-ad0c-5c85-aafe-b93f54bb3e13",
+      "name": "Prepare Cited RAG Documents",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function videoUrl(value, preserveComment=false) {\n  if (typeof value !== 'string') return null;\n  const match = /^https:\\/\\/(youtu\\.be|(?:www\\.|m\\.)?youtube\\.com)(\\/[^?#\\s]*)(?:\\?([^#\\s]*))?(?:#[^\\s]*)?$/i.exec(value);\n  if (!match) return null;\n  const [,host,path,query=''] = match;\n  const param = key => query.split('&').find(v => v.startsWith(key+'='))?.slice(key.length+1);\n  const parts = path.split('/').filter(Boolean);\n  let id;\n  if (host.toLowerCase() === 'youtu.be' && parts.length === 1) id = parts[0];\n  if (host.toLowerCase() !== 'youtu.be') {\n    if (path === '/watch') id = param('v');\n    if (parts.length === 2 && ['shorts','live','embed'].includes(parts[0])) id = parts[1];\n  }\n  if (!id || !/^[\\w-]{11}$/.test(id)) return null;\n  const lc = param('lc');\n  return 'https://www.youtube.com/watch?v='+id+(preserveComment && lc && /^[\\w.-]{1,180}$/.test(lc) ? '&lc='+lc : '');\n}\nconst rows = $input.first().json.body;\nif (!Array.isArray(rows)) throw new Error('Expected a dataset array.');\nconst text = (x,n) => typeof x === 'string' ? x.trim().slice(0,n) : '';\n\nconst docs = new Map();\nfor (const row of rows) {\n  const source = videoUrl(row?.url);\n  const title = text(row?.title,160);\n  if (!source || !title || docs.has(source)) continue;\n  const id = 'youtube:' + source.split('=')[1];\n  const date = text(row.date,48);\n  docs.set(source,{id, source, title, published_at:date,\n    page_content:[title, text(row.channelName,160), date, text(row.text,2500)].filter(Boolean).join('\\n')});\n}\nreturn docs.size ? [{json:{documents:[...docs.values()].slice(0,5)}}] : [];\n"
+      }
+    },
+    {
+      "id": "41e2fbed-b7b1-5bd2-997e-f05a15958cca",
+      "name": "Upsert Documents in RAG",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "={{ $(\"Set Channel and Destinations\").first().json.ingestUrl }}",
+        "options": {
+          "timeout": 25000
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({documents: $json.documents}) }}"
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "10b1d96f-437b-5e4b-bcdf-c37c6380dba4",
+      "name": "Format Slack Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const docs = $('Prepare Cited RAG Documents').first().json.documents;\nconst escape = s => s.replace(/[\\r\\n\\t]+/g,' ').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\\|/g,'¦');\nconst text = ['*Recent public YouTube uploads*', ...docs.map(d => '• <'+d.source+'|'+escape(d.title)+'>')].join('\\n');\nreturn [{json:{text}}];\n"
+      }
+    },
+    {
+      "id": "9ffbcfad-af11-5370-b9bd-4df2f79a68dc",
+      "name": "Send Slack Digest",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2640,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $(\"Set Channel and Destinations\").first().json.slackChannel }}"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "unfurl_links": false,
+          "unfurl_media": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Set Channel and Destinations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 09:00 UTC": {
+      "main": [
+        [
+          {
+            "node": "Set Channel and Destinations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Channel and Destinations": {
+      "main": [
+        [
+          {
+            "node": "Start Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Actor": {
+      "main": [
+        [
+          {
+            "node": "Wait 10 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 10 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Get Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Run Status": {
+      "main": [
+        [
+          {
+            "node": "Run Still Active?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Still Active?": {
+      "main": [
+        [
+          {
+            "node": "Wait 10 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Confirm Actor Succeeded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm Actor Succeeded": {
+      "main": [
+        [
+          {
+            "node": "Read Dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Dataset": {
+      "main": [
+        [
+          {
+            "node": "Prepare Cited RAG Documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Cited RAG Documents": {
+      "main": [
+        [
+          {
+            "node": "Upsert Documents in RAG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Documents in RAG": {
+      "main": [
+        [
+          {
+            "node": "Format Slack Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Slack Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "executionTimeout": 540
+  },
+  "active": false,
+  "pinData": {}
+}
