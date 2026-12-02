@@ -4,7 +4,7 @@
   "title": "Preternix YouTube Actors",
   "description": "Collect public YouTube videos, transcripts and comments through Apify MCP.",
   "repository": {
-    "url": "https://github.com/DeepMine-Research/preternix-youtube-workflows",
+    "url": "https://github.com/DeepMine-Research/youtube-workflows",
     "source": "github"
   },
   "version": "1.0.0",
