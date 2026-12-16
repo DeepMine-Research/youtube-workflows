@@ -2,6 +2,69 @@
 
 Collect public YouTube videos, channels, captions and comments with [YouTube Scraper](https://apify.com/deepmine/youtube-scraper) and the rest of the Preternix YouTube Actors. Import a workflow, call an Actor from an MCP client, or turn an exported dataset into documents with YouTube citations. You need an Apify account to run Actors. Public YouTube sources do not require a YouTube login or YouTube Data API key.
 
+## Copy-paste quickstart
+
+<!-- price-sync: actor=deepmine/youtube-scraper -->
+**Price, checked December 15, 2026:** [YouTube Scraper](https://apify.com/deepmine/youtube-scraper) costs $0.25 on Free and $0.19 on Business per 1,000 videos, with no start fee.
+
+Each snippet runs it by its permanent Actor ID, `5VwXmeTWZgeo0fxXf`, which stays the same even if the Actor is renamed. `maxTotalChargeUsd` stops the run at $0.05, well above what this small test costs.
+
+Copy your `APIFY_TOKEN` from the [Apify integrations settings](https://console.apify.com/settings/integrations) first.
+
+**Python** (`pip install "apify-client>=3"`)
+
+```python
+import os
+from decimal import Decimal
+
+from apify_client import ApifyClient
+
+client = ApifyClient(os.environ["APIFY_TOKEN"])
+run = client.actor("5VwXmeTWZgeo0fxXf").call(  # YouTube Scraper
+    run_input={
+        "searchQueries": ["sourdough starter tutorial"],
+        "maxResults": 10,
+    },
+    max_total_charge_usd=Decimal("0.05"),
+)
+for item in client.dataset(run.default_dataset_id).iterate_items():
+    print(item)
+```
+
+**Node.js or TypeScript** (`npm install apify-client`, save as `quickstart.mjs` or `quickstart.ts`)
+
+```typescript
+import { ApifyClient } from 'apify-client';
+
+const client = new ApifyClient({ token: process.env.APIFY_TOKEN });
+const run = await client.actor('5VwXmeTWZgeo0fxXf').call( // YouTube Scraper
+  {
+    searchQueries: ['sourdough starter tutorial'],
+    maxResults: 10,
+  },
+  { maxTotalChargeUsd: 0.05 },
+);
+const { items } = await client.dataset(run.defaultDatasetId).listItems();
+console.log(items);
+```
+
+**cURL** (waits for the run, then prints the dataset as JSON)
+
+```bash
+curl -sS -X POST "https://api.apify.com/v2/acts/5VwXmeTWZgeo0fxXf/run-sync-get-dataset-items?maxTotalChargeUsd=0.05" \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"searchQueries":["sourdough starter tutorial"],"maxResults":10}'
+```
+
+Ready inputs in [examples/presets](examples/presets), each checked against the Actor's input schema on December 15, 2026:
+
+- [`quickstart.json`](examples/presets/quickstart.json): the input above, 10 videos for one search.
+- [`channel-latest-videos.json`](examples/presets/channel-latest-videos.json): the 20 newest videos of one channel.
+- [`videos-with-subtitles.json`](examples/presets/videos-with-subtitles.json): 10 videos with English subtitles as plain text.
+
+The same ID is on the Actor's **API** tab in Apify Console. The name `deepmine/youtube-scraper` works too (`deepmine~youtube-scraper` in REST URLs).
+
 ## Quickstart
 
 From the repository root, print the five-result sample input without making a network call:
