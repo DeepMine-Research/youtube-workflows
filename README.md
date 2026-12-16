@@ -26,7 +26,6 @@ USD per 1,000 delivered results or billed seconds, as shown. These are the live 
 | [YouTube Channel Scraper](https://apify.com/deepmine/youtube-channel-scraper) | videos | $0.25 | $0.25 | $0.22 | $0.19 |
 | [YouTube Channel Search Scraper](https://apify.com/deepmine/youtube-channel-search-scraper) | channels | $0.15 | $0.15 | $0.12 | $0.10 |
 | [YouTube Comments Scraper](https://apify.com/deepmine/youtube-comments-scraper) | comments/replies | $0.22 | $0.18 | $0.16 | $0.14 |
-| [YouTube Playlist Scraper](https://apify.com/deepmine/youtube-playlist-scraper) | videos | $0.30 | $0.29 | $0.25 | $0.22 |
 | [YouTube Search Scraper](https://apify.com/deepmine/youtube-search-scraper) | search results | $0.24 | $0.20 | $0.17 | $0.15 |
 | [YouTube Search Scraper](https://apify.com/deepmine/youtube-search-scraper) (optional add-on) | full details, added to result price | $0.10 | $0.10 | $0.10 | $0.10 |
 | [YouTube Shorts Downloader](https://apify.com/deepmine/youtube-shorts-downloader) | billed seconds, ≤480p MP4 | $0.133 | $0.133 | $0.133 | $0.133 |
@@ -34,8 +33,6 @@ USD per 1,000 delivered results or billed seconds, as shown. These are the live 
 | [YouTube Shorts Downloader](https://apify.com/deepmine/youtube-shorts-downloader) | billed seconds, M4A audio | $0.075 | $0.075 | $0.075 | $0.075 |
 | [YouTube Shorts Scraper](https://apify.com/deepmine/youtube-shorts-scraper) | Shorts | $1.99 | $1.49 | $1.29 | $1.19 |
 | [YouTube Similar Channels Finder](https://apify.com/deepmine/youtube-similar-channels) | matched channels | $5.99 | $4.99 | $3.99 | $2.99 |
-| [YouTube Subtitles Downloader](https://apify.com/deepmine/youtube-subtitles-downloader) | captioned videos | $0.49 | $0.39 | $0.35 | $0.29 |
-| [YouTube to Text](https://apify.com/deepmine/youtube-to-text) | captioned videos | $0.49 | $0.39 | $0.35 | $0.29 |
 | [YouTube Transcript API](https://apify.com/deepmine/youtube-transcript-scraper) | captioned videos | $0.49 | $0.39 | $0.35 | $0.29 |
 | [YouTube Video Details Scraper](https://apify.com/deepmine/youtube-video-details-scraper) | videos | $0.25 | $0.25 | $0.22 | $0.19 |
 | [YouTube Video Downloader](https://apify.com/deepmine/youtube-video-downloader) | billed seconds, ≤480p MP4 | $0.10 | $0.0917 | $0.0833 | $0.0667 |
