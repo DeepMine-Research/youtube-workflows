@@ -1,6 +1,49 @@
 # Preternix YouTube Workflows
 
+## Switch from Streamers in 10 seconds
+
+**From $0.19/1K YouTube videos, all-in, $0 start, no login. 11x cheaper than the most used YouTube scraper on Apify.** Change one Actor ID and keep your input:
+
+```diff
+- run = client.actor("streamers/youtube-scraper").call(run_input=run_input)
++ run = client.actor("deepmine/youtube-scraper").call(run_input=run_input)
+```
+
+<!-- price-sync: actor=deepmine/youtube-scraper -->
+| Price per 1,000 videos | `deepmine/youtube-scraper` | `streamers/youtube-scraper` | Cheaper |
+| --- | ---: | ---: | ---: |
+| Free | **$0.25** | $4.00 | 16x |
+| Starter | **$0.25** | $3.00 | 12x |
+| Scale | **$0.22** | $2.60 | 11x |
+| Business | **$0.19** | $2.40 | 12x |
+| Start fee | **$0** | None listed | |
+
+USD per 1,000 videos, Apify Store list prices checked December 24, 2026. The headline is the smallest gap of the four plans, rounded down. Add-ons of the other Actor are left out. You need an Apify account and token to run it.
+
+**Input mapping:** `searchQueries`, `startUrls`, `maxResults`, `maxResultsShorts`, `maxResultStreams`, sorting, date and length filters keep their names. Subtitles are in the price when YouTube has them. Not offered: speech-to-text and AI summaries.
+
+**Ready to import:** [n8n](https://github.com/Preternix/apify-n8n-templates/blob/main/drop-in/n8n/youtube.json), [Make](https://github.com/Preternix/apify-n8n-templates/blob/main/drop-in/make/youtube.json) and [MCP](https://github.com/Preternix/apify-n8n-templates/blob/main/drop-in/mcp/youtube.json) files for this job, the [switch guide](https://preternix.com/switch/youtube/) on [preternix.com](https://preternix.com), or [all templates](https://preternix.com/templates/).
+
 Collect public YouTube videos, channels, captions and comments with [YouTube Scraper](https://apify.com/deepmine/youtube-scraper) and the rest of the Preternix YouTube Actors. Import a workflow, call an Actor from an MCP client, or turn an exported dataset into documents with YouTube citations. You need an Apify account to run Actors. Public YouTube sources do not require a YouTube login or YouTube Data API key.
+
+### Switch from Lergassy, API Dojo, Maximedupre or TheNetaji in 10 seconds
+
+Change the Actor ID the same way. The last column says what happens to a saved input.
+
+<!-- price-sync: ignore -->
+| Job | You use today | Change to | Starter | Business | Cheaper | Your input |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| Shorts by channel | `streamers/youtube-shorts-scraper` | [`deepmine/youtube-shorts-scraper`](https://apify.com/deepmine/youtube-shorts-scraper) | $3.00 to **$0.13** | $2.40 to **$0.10** | **22x** | `channels`, `maxResultsShorts` and `oldestPostDate` keep their names |
+| Comments | `streamers/youtube-comments-scraper` | [`deepmine/youtube-comments-scraper`](https://apify.com/deepmine/youtube-comments-scraper) | $1.50 to **$0.10** | $0.90 to **$0.06** | **15x** | `startUrls`, `maxComments` and `sortCommentsBy` keep their names |
+| Channel videos | `streamers/youtube-channel-scraper` | [`deepmine/youtube-channel-scraper`](https://apify.com/deepmine/youtube-channel-scraper) | $1.00 to **$0.25** | $0.50 to **$0.19** | **2.6x** | All 6 input fields keep their names |
+| YouTube comments | `lergassy/youtube-comments-scraper` | [`deepmine/youtube-comments-scraper`](https://apify.com/deepmine/youtube-comments-scraper) | $0.45 to **$0.10** | $0.35 to **$0.06** | **4x** | Use our field names: `startUrls` and `maxComments` |
+| YouTube videos | `apidojo/youtube-scraper` | [`deepmine/youtube-scraper`](https://apify.com/deepmine/youtube-scraper) | $0.495 to **$0.25** | $0.485 to **$0.19** | **1.9x** | `youtubeHandles`, `keywords` and `maxItems` are read. Write links as `{"url": "..."}` |
+| YouTube comments | `apidojo/youtube-comments-scraper` | [`deepmine/youtube-comments-scraper`](https://apify.com/deepmine/youtube-comments-scraper) | $0.495 to **$0.10** | $0.485 to **$0.06** | **4x** | `startUrls`, `maxItems` and `sort` are read as they are. Set `includeReplies` for replies |
+| YouTube channels by keyword | `maximedupre/youtube-channel-search-scraper` | [`deepmine/youtube-channel-search-scraper`](https://apify.com/deepmine/youtube-channel-search-scraper) | $4.70 to **$0.15** | $2.70 to **$0.10** | **27x** | Saved inputs run as they are, from `searchTerms` to `minSubscribers` |
+| YouTube video details | `thenetaji/youtube-video-details-scraper` | [`deepmine/youtube-video-details-scraper`](https://apify.com/deepmine/youtube-video-details-scraper) | $0.80 to **$0.18** | $0.50 to **$0.14** | **3x** | `videoIds` keeps its name |
+| YouTube channels like yours | `zinin/youtube-channel-lookalike-finder` | [`deepmine/youtube-similar-channels`](https://apify.com/deepmine/youtube-similar-channels) | $2.99 to **$0.99** | $2.39 to **$0.69** | **3x** | `channels`, `minSubscribers` and `maxSubscribers` keep their names. The limit is `maxResultsPerSeed` |
+
+USD per 1,000 results, Apify Store list prices checked December 24, 2026. "Cheaper" is the smallest gap over the Free, Starter, Scale and Business plans, rounded down. Start fees and add-ons of the other Actors are left out. From December 26, 2026, the Apify Store record of `maximedupre/youtube-channel-search-scraper` shows $34.75 on Free, $24.30 on Starter, $19.10 on Scale and $13.90 on Business per 1,000 channels. Compare a small run with the columns your code reads before you move a schedule.
 
 ## Copy-paste quickstart
 
@@ -33,7 +76,7 @@ for item in client.dataset(run["defaultDatasetId"]).iterate_items():
     print(item)
 ```
 
-**Node.js or TypeScript** (`npm install apify-client`, save as `quickstart.mjs` or `quickstart.ts`)
+**Node.js or TypeScript** (`npm install apify-client`, save as `quickstart.mjs` or `quickstart.mts`)
 
 ```typescript
 import { ApifyClient } from 'apify-client';
@@ -59,7 +102,70 @@ curl -sS -X POST "https://api.apify.com/v2/acts/5VwXmeTWZgeo0fxXf/run-sync-get-d
   -d '{"searchQueries":["sourdough starter tutorial"],"maxResults":10}'
 ```
 
-Ready inputs in [examples/presets](examples/presets), each checked against the Actor's input schema on December 15, 2026:
+**n8n** (copy the block, click the canvas, press Ctrl+V)
+
+```json
+{
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/5VwXmeTWZgeo0fxXf/run-sync-get-dataset-items?maxTotalChargeUsd=0.05",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"searchQueries\":[\"sourdough starter tutorial\"],\"maxResults\":10}",
+        "options": {
+          "timeout": 310000
+        }
+      },
+      "id": "7e9b3567-8acb-5414-9d9a-79d6b2e29e6e",
+      "name": "YouTube Scraper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ]
+    }
+  ],
+  "connections": {}
+}
+```
+
+Open the node and create a **Bearer Auth** credential with your Apify token. Every result row becomes one n8n item.
+
+**Make** (add the **HTTP** app, module **Make a request**)
+
+| Setting | Value |
+| --- | --- |
+| URL | `https://api.apify.com/v2/acts/5VwXmeTWZgeo0fxXf/run-sync-get-dataset-items?maxTotalChargeUsd=0.05` |
+| Method | `POST` |
+| Header | Name `Authorization`, value `Bearer YOUR_APIFY_TOKEN` |
+| Body type | `Raw`, content type `JSON (application/json)` |
+| Request content | `{"searchQueries":["sourdough starter tutorial"],"maxResults":10}` |
+| Parse response | `Yes` |
+| Timeout | `300` |
+
+Add an **Iterator** on `Data` to get one bundle per row. The n8n node and the Make module wait up to 5 minutes. For longer runs, start the run with `/runs` and read its dataset when it has finished.
+
+**Claude, Cursor and other MCP clients** (sign in to Apify when asked)
+
+```json
+{
+  "mcpServers": {
+    "apify-youtube-scraper": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=call-actor,deepmine/youtube-scraper"
+    }
+  }
+}
+```
+
+`call-actor` is the tool that accepts a spend cap, so ask your assistant to cap the run at $0.05.
+
+Ready inputs in [examples/presets](examples/presets), each checked against the Actor's input schema on December 24, 2026:
 
 - [`quickstart.json`](examples/presets/quickstart.json): the input above, 10 videos for one search.
 - [`channel-latest-videos.json`](examples/presets/channel-latest-videos.json): the 20 newest videos of one channel.
